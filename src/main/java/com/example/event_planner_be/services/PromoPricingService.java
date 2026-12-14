@@ -4,6 +4,8 @@ package com.example.event_planner_be.services;
 import com.example.event_planner_be.dto.PricePreviewResponse;
 import com.example.event_planner_be.entitires.Event;
 import com.example.event_planner_be.entitires.PromoCode;
+import com.example.event_planner_be.exceptions.BadRequestException;
+import com.example.event_planner_be.exceptions.ResourceNotFoundException;
 import com.example.event_planner_be.repositories.EventRepository;
 import com.example.event_planner_be.repositories.PromoCodeRepository;
 import lombok.RequiredArgsConstructor;
