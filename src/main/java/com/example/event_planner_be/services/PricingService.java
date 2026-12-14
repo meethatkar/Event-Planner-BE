@@ -1,26 +1,38 @@
 package com.example.event_planner_be.services;
 
-
+import com.example.event_planner_be.dto.CreatePromoRequest;
+import com.example.event_planner_be.dto.PricePreviewRequest;
 import com.example.event_planner_be.dto.PricePreviewResponse;
+import com.example.event_planner_be.dto.PromoResponse;
 import com.example.event_planner_be.entitires.Event;
 import com.example.event_planner_be.entitires.PromoCode;
+import com.example.event_planner_be.entitires.User;
 import com.example.event_planner_be.exceptions.BadRequestException;
+import com.example.event_planner_be.exceptions.ConflictException;
 import com.example.event_planner_be.exceptions.ResourceNotFoundException;
 import com.example.event_planner_be.repositories.EventRepository;
 import com.example.event_planner_be.repositories.PromoCodeRepository;
+import com.example.event_planner_be.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class PromoPricingService {
+public class PricingService {
 
     private final PromoCodeRepository promoCodeRepository;
     private final EventRepository eventRepository;
+    private final UserRepository userRepository;
+
+    public PricePreviewResponse previewPrice(PricePreviewRequest request) {
+        return previewPrice(request.getEventId(), request.getQuantity(), request.getPromoCode());
+    }
 
     public PricePreviewResponse previewPrice(Long eventId, Integer quantity, String rawPromoCode) {
         Event event = eventRepository.findById(eventId)
@@ -30,6 +42,52 @@ public class PromoPricingService {
 
     public PricePreviewResponse applyAndRedeem(Event event, Integer quantity, String rawPromoCode) {
         return calculatePrice(event, quantity, rawPromoCode, true);
+    }
+
+    @Transactional
+    public PromoResponse createPromoCode(String organizerEmail, Long eventId, CreatePromoRequest req) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        if (!event.getOrganizer().getEmail().equals(organizerEmail)) {
+            throw new BadRequestException("Unauthorized");
+        }
+        String normalizedCode = req.getCode().toUpperCase().trim();
+        if (promoCodeRepository.findByCodeIgnoreCase(normalizedCode).isPresent()) {
+            throw new ConflictException("Promo code already exists: " + normalizedCode);
+        }
+        PromoCode promo = promoCodeRepository.save(PromoCode.builder()
+                .code(normalizedCode)
+                .discountType(req.getDiscountType())
+                .discountValue(req.getDiscountValue())
+                .minQuantity(req.getMinQuantity() != null ? req.getMinQuantity() : 1)
+                .maxUses(req.getMaxUses() != null ? req.getMaxUses() : 100)
+                .currentUses(0)
+                .expiresAt(req.getExpiresAt())
+                .active(true)
+                .event(req.isGlobal() ? null : event)
+                .build());
+        return toPromoResponse(promo);
+    }
+
+    public List<PromoResponse> getOrganizerPromos(String organizerEmail, Long eventId) {
+        User organizer = userRepository.findByEmail(organizerEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return promoCodeRepository.findByEventOrganizerId(organizer.getId())
+                .stream().map(this::toPromoResponse).toList();
+    }
+
+    private PromoResponse toPromoResponse(PromoCode p) {
+        return PromoResponse.builder()
+                .id(p.getId())
+                .code(p.getCode())
+                .discountType(p.getDiscountType().name())
+                .discountValue(p.getDiscountValue())
+                .minQuantity(p.getMinQuantity())
+                .maxUses(p.getMaxUses())
+                .currentUses(p.getCurrentUses())
+                .expiresAt(p.getExpiresAt())
+                .active(p.getActive())
+                .build();
     }
 
     private PricePreviewResponse calculatePrice(Event event, Integer quantity, String rawCode, boolean redeem) {
@@ -74,3 +132,4 @@ public class PromoPricingService {
         return promo;
     }
 }
+

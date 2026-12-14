@@ -1,7 +1,7 @@
 package com.example.event_planner_be.controllers;
 
-import com.example.eventticketing.dto.response.EventResponse;
-import com.example.eventticketing.service.EventService;
+import com.example.event_planner_be.dto.EventResponse;
+import com.example.event_planner_be.services.EventService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

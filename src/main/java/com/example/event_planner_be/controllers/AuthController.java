@@ -3,6 +3,7 @@ package com.example.event_planner_be.controllers;
 import com.example.event_planner_be.dto.AuthRequest;
 import com.example.event_planner_be.dto.AuthResponse;
 import com.example.event_planner_be.dto.RegisterRequest;
+import com.example.event_planner_be.services.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

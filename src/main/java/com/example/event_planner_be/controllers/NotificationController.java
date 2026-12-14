@@ -1,8 +1,7 @@
 package com.example.event_planner_be.controllers;
 
+import com.example.event_planner_be.dto.NotificationResponse;
 import com.example.event_planner_be.services.NotificationService;
-import com.example.eventticketing.dto.response.NotificationResponse;
-import com.example.eventticketing.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
