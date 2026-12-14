@@ -1,7 +1,11 @@
 package com.example.event_planner_be.controllers;
 
+import com.example.event_planner_be.dto.BookingRequest;
 import com.example.event_planner_be.dto.BookingResponse;
+import com.example.event_planner_be.dto.PricePreviewRequest;
+import com.example.event_planner_be.dto.PricePreviewResponse;
 import com.example.event_planner_be.services.BookingService;
+import com.example.event_planner_be.services.PricingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
